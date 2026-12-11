@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Missing 2 - The House</title>
+  <link rel="stylesheet" href="start.css" />
+  <link rel="stylesheet" href="upstairs.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- =====================================================
+         THE GAME
+         ===================================================== -->
+    <canvas id="game"></canvas>
+
+    <div id="danger"></div>
+
+    <div id="hud">
+      <!-- The radar: a circle map in the top left corner -->
+      <div id="radar">
+        <canvas id="radar-canvas" width="176" height="176"></canvas>
+        <div id="radar-ring"></div>
+      </div>
+      <div id="radar-name"><span id="radar-level"></span><span id="radar-room"></span></div>
+
+      <button id="obj-box" type="button" aria-label="Show objectives">
+        <span id="obj-left"></span>
+        <span id="obj-now"></span>
+      </button>
+      <button id="btn-info" class="round" type="button" aria-label="Info">I</button>
+      <button id="btn-menu" class="round" type="button" aria-label="Back to menu">&#8962;</button>
+
+      <div id="status">
+        <div id="flash-box"></div>
+        <div id="inv"></div>
+      </div>
+
+      <div id="eye"><span id="eye-text"></span><div id="eye-bar"><div id="eye-fill"></div></div></div>
+
+      <div id="controls-hint">WASD: move &nbsp;&middot;&nbsp; SHIFT: sneak &nbsp;&middot;&nbsp; E: interact &nbsp;&middot;&nbsp; F: flashlight &nbsp;&middot;&nbsp; Q: throw a bottle</div>
+      <div id="prompt"></div>
+    </div>
+
+    <div id="dialog">
+      <div id="dlg-who"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-hint">E / click</div>
+    </div>
+
+    <div id="qte">
+      <div id="qte-title"></div>
+      <div id="qte-prompt"></div>
+      <div id="qte-bar">
+        <div id="qte-zone"></div>
+        <div id="qte-fill"></div>
+        <div id="qte-marker"></div>
+      </div>
+      <div id="qte-note"></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- =====================================================
+         HIDING: you are under something, looking out
+         ===================================================== -->
+    <div id="hide-view">
+      <div id="hv-cloth"></div>
+      <div id="hv-floor"></div>
+      <div id="hv-boots"><span class="boot"></span><span class="boot"></span></div>
+      <div id="hv-nose"><span>&#128062;</span></div>
+      <div id="hv-text"></div>
+      <div id="hv-sub"></div>
+      <button id="hv-leave" type="button">Come out (E)</button>
+    </div>
+
+    <!-- =====================================================
+         PANELS
+         ===================================================== -->
+    <section id="panel-info" class="panel" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
+      <div class="panel-box wide">
+        <h2 id="info-title">Info</h2>
+        <h3>Completed objectives <span id="done-count"></span></h3>
+        <ul id="info-done"></ul>
+        <h3>Achievements <span id="ach-count"></span></h3>
+        <ul id="info-ach"></ul>
+        <h3>Gathered info</h3>
+        <ul id="info-list"></ul>
+        <button class="panel-close" type="button">Close</button>
+      </div>
+    </section>
+
+    <section id="panel-obj" class="panel" role="dialog" aria-modal="true" aria-labelledby="obj-title" hidden>
+      <div class="panel-box wide">
+        <h2 id="obj-title">Objectives</h2>
+        <div id="obj-list"></div>
+        <button class="panel-close" type="button">Close</button>
+      </div>
+    </section>
+
+    <section id="panel-menu" class="panel" role="dialog" aria-modal="true" aria-labelledby="menu-q" hidden>
+      <div class="panel-box center">
+        <h2 id="menu-q">Are you sure you want to go back to the menu?</h2>
+        <p class="small">Your last checkpoint is saved.</p>
+        <div class="btn-row">
+          <button id="menu-yes" type="button">Yes</button>
+          <button id="menu-no" type="button">No</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-choice" class="panel" role="dialog" aria-modal="true" aria-labelledby="choice-q" hidden>
+      <div class="panel-box center">
+        <h2 id="choice-q"></h2>
+        <div id="choice-btns" class="btn-row"></div>
+      </div>
+    </section>
+
+    <section id="panel-code" class="panel" role="dialog" aria-modal="true" aria-labelledby="code-q" hidden>
+      <div class="panel-box center">
+        <h2 id="code-q">The safe wants three digits.</h2>
+        <input id="code-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="000" />
+        <p id="code-feedback"></p>
+        <div class="btn-row">
+          <button id="code-ok" type="button">Try it</button>
+          <button class="panel-close" type="button">Step back</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-piano" class="panel" role="dialog" aria-modal="true" aria-labelledby="piano-q" hidden>
+      <div class="panel-box center">
+        <h2 id="piano-q">The piano</h2>
+        <p id="piano-hint" class="small"></p>
+        <div id="piano-keys">
+          <button type="button" data-k="0" class="pk k0"><span>&#9650;</span></button>
+          <button type="button" data-k="1" class="pk k1"><span>&#9679;</span></button>
+          <button type="button" data-k="2" class="pk k2"><span>&#9632;</span></button>
+          <button type="button" data-k="3" class="pk k3"><span>&#9733;</span></button>
+        </div>
+        <div id="piano-played"></div>
+        <p class="small">Every note carries through the house.</p>
+        <div class="btn-row"><button class="panel-close" type="button">Step back</button></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         CUTSCENES
+         ===================================================== -->
+    <div id="shock"><span id="shock-text">SNAP!</span></div>
+    <div id="glitch-bars"></div>
+    <div id="arrive"></div>
+
+    <!-- Game over -->
+    <div id="death">
+      <div id="d-scene">
+        <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="800" height="450" fill="#0a0504"/>
+          <g id="d-cloth"><rect x="0" y="0" width="800" height="70" fill="#3c2a1c"/><path d="M0 70 q20 22 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 Z" fill="#3c2a1c"/></g>
+          <g id="d-dog">
+            <ellipse cx="400" cy="300" rx="190" ry="150" fill="#6d4a2c"/>
+            <ellipse cx="400" cy="360" rx="100" ry="70" fill="#8a6038"/>
+            <ellipse cx="400" cy="318" rx="34" ry="24" fill="#0b0b0b"/>
+            <path d="M310 410 Q400 450 490 410 L480 380 Q400 410 320 380 Z" fill="#f2e8dc"/>
+            <path d="M330 384 l10 24 l12 -22 M446 386 l12 24 l10 -22" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="300" cy="220" r="26" fill="#f6d46b"/><circle cx="500" cy="220" r="26" fill="#f6d46b"/>
+            <circle cx="300" cy="224" r="10" fill="#120a04"/><circle cx="500" cy="224" r="10" fill="#120a04"/>
+            <path d="M240 150 q-60 40 -10 120 q50 -40 40 -110 Z M560 150 q60 40 10 120 q-50 -40 -40 -110 Z" fill="#4e3320"/>
+          </g>
+          <g id="d-man">
+            <path d="M120 450 Q130 170 400 140 Q670 170 680 450 Z" fill="#101010"/>
+            <ellipse cx="400" cy="150" rx="110" ry="125" fill="#161412"/>
+            <path d="M280 70 Q400 10 520 70 L540 100 Q400 80 260 100 Z" fill="#050505"/>
+            <ellipse cx="360" cy="160" rx="16" ry="8" fill="#f4f0e4"/><ellipse cx="440" cy="160" rx="16" ry="8" fill="#f4f0e4"/>
+            <path d="M338 210 Q400 238 462 210" fill="none" stroke="#f4f0e4" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g id="d-hands">
+            <g id="d-hand-l"><path d="M-40 300 L180 250 Q240 240 250 290 Q250 340 190 350 L-40 380 Z" fill="#060606"/><path d="M160 262 l50 -40 M180 282 l60 -26 M186 304 l62 -8 M178 326 l60 12" stroke="#060606" stroke-width="24" stroke-linecap="round"/></g>
+            <g id="d-hand-r"><path d="M840 300 L620 250 Q560 240 550 290 Q550 340 610 350 L840 380 Z" fill="#060606"/><path d="M640 262 l-50 -40 M620 282 l-60 -26 M614 304 l-62 -8 M622 326 l-60 12" stroke="#060606" stroke-width="24" stroke-linecap="round"/></g>
+          </g>
+        </svg>
+      </div>
+      <div id="d-flash"></div>
+      <div id="d-over">
+        <h1>GAME OVER</h1>
+        <p id="d-msg"></p>
+        <div class="btn-row">
+          <button id="d-retry" type="button">Restart from checkpoint</button>
+          <button id="d-menu" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- The end of this part -->
+    <div id="ending">
+      <div id="end-card">
+        <p class="end-small">Missing 2</p>
+        <h1>Part 2 Complete</h1>
+        <p id="end-stats"></p>
+        <p class="end-small">To be continued...</p>
+        <div class="btn-row"><button id="end-menu" type="button">Main menu</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="upstairs.js"></script>
+</body>
+</html>
